@@ -1,0 +1,126 @@
+// =============================================================================
+// CERINTA 2: Schema Relationala - Fabrica de Prajituri
+// Pentru dbdiagram.io
+// =============================================================================
+
+Table categorii {
+  id uuid [pk]
+  denumire varchar(100) [not null]
+  descriere text
+  created_at timestamp
+}
+
+Table ingrediente {
+  id uuid [pk]
+  denumire varchar(200) [not null]
+  unitate_masura varchar(20) [not null]
+  stoc decimal(10,2)
+  pret_unitar decimal(10,2)
+  furnizor_id uuid [ref: > furnizori.id]
+  data_expirare date
+  este_alergen boolean
+  created_at timestamp
+}
+
+Table furnizori {
+  id uuid [pk]
+  denumire varchar(200) [not null]
+  cui varchar(20) [unique]
+  telefon varchar(15)
+  email varchar(255)
+  adresa text
+  persoana_contact varchar(200)
+  is_active boolean
+  created_at timestamp
+}
+
+Table prajituri {
+  id uuid [pk]
+  denumire varchar(200) [not null]
+  descriere text
+  categorie_id uuid [ref: > categorii.id]
+  pret decimal(10,2) [not null]
+  gramaj integer
+  calorii integer
+  timp_preparare integer
+  este_disponibila boolean
+  created_at timestamp
+}
+
+Table retete {
+  id uuid [pk]
+  prajitura_id uuid [unique, not null, ref: > prajituri.id]
+  instructiuni text
+  timp_preparare integer
+  dificultate varchar(20)
+  numar_portii integer
+  created_at timestamp
+}
+
+Table reteta_ingrediente {
+  id uuid [pk]
+  reteta_id uuid [not null, ref: > retete.id]
+  ingredient_id uuid [not null, ref: > ingrediente.id]
+  cantitate decimal(10,2) [not null]
+  unitate_masura varchar(20)
+  created_at timestamp
+}
+
+Table angajati {
+  id uuid [pk]
+  cnp varchar(13) [unique, not null]
+  nume varchar(100) [not null]
+  prenume varchar(100) [not null]
+  telefon varchar(15)
+  email varchar(255)
+  data_angajare date
+  functie varchar(50)
+  salariu decimal(10,2)
+  is_active boolean
+  created_at timestamp
+}
+
+Table clienti {
+  id uuid [pk]
+  nume varchar(100) [not null]
+  prenume varchar(100) [not null]
+  telefon varchar(15)
+  email varchar(255)
+  adresa text
+  data_inregistrare date
+  puncte_fidelitate integer
+  created_at timestamp
+}
+
+Table comenzi {
+  id uuid [pk]
+  client_id uuid [not null, ref: > clienti.id]
+  angajat_id uuid [ref: > angajati.id]
+  data_comanda timestamp [not null]
+  data_livrare timestamp
+  adresa_livrare text
+  total decimal(10,2)
+  status varchar(20)
+  metoda_plata varchar(30)
+  observatii text
+  created_at timestamp
+}
+
+Table comanda_prajituri {
+  id uuid [pk]
+  comanda_id uuid [not null, ref: > comenzi.id]
+  prajitura_id uuid [not null, ref: > prajituri.id]
+  cantitate integer [not null]
+  pret_unitar decimal(10,2)
+  subtotal decimal(10,2)
+  created_at timestamp
+}
+
+Table angajat_prajituri {
+  id uuid [pk]
+  angajat_id uuid [not null, ref: > angajati.id]
+  prajitura_id uuid [not null, ref: > prajituri.id]
+  data_preparare timestamp
+  cantitate_preparata integer
+  created_at timestamp
+}
